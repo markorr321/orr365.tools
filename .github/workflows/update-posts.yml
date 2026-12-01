@@ -43,3 +43,17 @@ jobs:
           git commit -m "Update recent posts from Medium feed"
           git push
           echo "Pushed updated posts.js - Cloudflare will redeploy."
+
+  # GitHub disables scheduled workflows in a public repo after 60 days with
+  # no commits, and Medium posts can be months apart, so this job would
+  # quietly stop (it did, Oct-Nov 2026). Re-enabling it through the API on
+  # every run resets that clock without making dummy commits.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write           # needed to call the enable-workflow endpoint
+    steps:
+      - name: Keep this schedule from being auto-disabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-posts.yml/enable"
