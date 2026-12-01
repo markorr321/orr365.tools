@@ -9,6 +9,12 @@
 
 const POSTS = [
   {
+    title: "Intune Remediation Cleanup",
+    url:   "https://medium.com/@markhunterorr/intune-remediation-cleanup-1a3eea67158a",
+    iso:   "2026-11-24",
+    label: "24 Nov 2026",
+  },
+  {
     title: "Access Packages On-Demand with PowerShell",
     url:   "https://medium.com/@markhunterorr/access-packages-on-demand-assignment-from-powershell-3fdcfacd803e",
     iso:   "2026-07-20",
@@ -37,11 +43,5 @@ const POSTS = [
     url:   "https://medium.com/@markhunterorr/super-charging-your-autopilot-testing-with-hyperpilot-autopilot-import-gui-and-a-powershell-tui-af44c7ed1bee",
     iso:   "2026-03-04",
     label: "4 Mar 2026",
-  },
-  {
-    title: "Improving Onboarding Experience: Automatically Launch the Company Portal a Win32 application!",
-    url:   "https://medium.com/@markhunterorr/improving-onboarding-experience-automatically-launch-the-company-portal-a-win32-application-f04f9f262855",
-    iso:   "2026-02-22",
-    label: "22 Feb 2026",
   },
 ];
