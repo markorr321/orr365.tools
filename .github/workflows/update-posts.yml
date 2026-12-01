@@ -32,14 +32,14 @@ jobs:
 
       - name: Commit if the feed changed
         run: |
-          if git diff --quiet -- public/assets/js/posts.js; then
+          if git diff --quiet -- public/assets/js/posts.js public/about.html; then
             echo "No new posts - nothing to commit."
             exit 0
           fi
 
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/js/posts.js
+          git add public/assets/js/posts.js public/about.html
           git commit -m "Update recent posts from Medium feed"
           git push
           echo "Pushed updated posts.js - Cloudflare will redeploy."

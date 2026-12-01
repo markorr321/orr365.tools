@@ -4,7 +4,9 @@
 
 .DESCRIPTION
     Fetches the Medium RSS feed and writes the newest N posts to
-    public/assets/js/posts.js as a plain JS array the About page renders.
+    public/assets/js/posts.js as a plain JS array the About page renders,
+    then updates the ?v= on about.html's posts.js tag so browsers pick up
+    the new list immediately instead of after the one-hour asset cache.
 
     Why not fetch the feed in the browser? Two reasons:
       1. The site's CSP is connect-src 'self' - no external requests allowed.
@@ -30,7 +32,8 @@
 param(
     [int]    $Count = 6,
     [string] $Feed  = 'https://medium.com/feed/@markhunterorr',
-    [string] $OutFile
+    [string] $OutFile,
+    [string] $AboutFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -103,3 +106,31 @@ Add-Content -Path $OutFile -Value "`n" -Encoding utf8 -NoNewline
 
 Write-Host "`nWrote $Count post(s) to $OutFile`n"
 $posts | ForEach-Object { "  {0}  {1}" -f $_.iso, $_.title }
+
+# Cache-bust: assets are cached for an hour, but about.html always
+# revalidates, so changing the ?v= on its posts.js tag makes new posts show
+# up immediately. The version is a hash of the post data rather than the
+# file, so CRLF/LF differences between a local run and CI can't flip it.
+if (-not $AboutFile) {
+    $AboutFile = Join-Path $PSScriptRoot '..\public\about.html'
+}
+if (Test-Path $AboutFile) {
+    $data  = ($posts | ForEach-Object { '{0}|{1}|{2}' -f $_.iso, $_.url, $_.title }) -join "`n"
+    $sha   = [Security.Cryptography.SHA256]::Create()
+    $bytes = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($data))
+    $ver   = (-join ($bytes | ForEach-Object { $_.ToString('x2') })).Substring(0, 8)
+
+    # ReadAllText/WriteAllText keep the file's line endings and write UTF-8
+    # without a BOM on both Windows PowerShell 5.1 and PowerShell 7.
+    $html    = [IO.File]::ReadAllText((Resolve-Path $AboutFile))
+    $pattern = 'assets/js/posts\.js(\?v=[^"]*)?"'
+    if ($html -notmatch $pattern) {
+        Write-Warning "No posts.js script tag found in $AboutFile - version not updated."
+    } else {
+        $updated = [regex]::Replace($html, $pattern, "assets/js/posts.js?v=$ver`"")
+        if ($updated -ne $html) {
+            [IO.File]::WriteAllText((Resolve-Path $AboutFile), $updated, [Text.UTF8Encoding]::new($false))
+            Write-Host "`nSet posts.js?v=$ver in $AboutFile"
+        }
+    }
+}

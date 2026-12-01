@@ -267,8 +267,12 @@
   <symbol id="i-medium" viewBox="0 0 16 16"><path d="M4.513 4.011a.45.45 0 0 0-.147-.38L1.29 0v-.055h4.767l3.685 8.08L12.982-.055h4.545V0l-2.63 2.52a.077.077 0 0 0-.029.074v9.253a.077.077 0 0 0 .03.074l2.567 2.52v.055h-12.9v-.055l2.66-2.582c.115-.115.115-.15.115-.325V4.4l-3.7 9.42H3.14l4.307-9.42Z" transform="scale(0.9) translate(0.8 0.9)"/></symbol>
 </svg>
 
-<script src="assets/js/tools.js"></script>
-<script src="assets/js/posts.js"></script>
-<script src="assets/js/about.js"></script>
+<!-- The JS is cached for an hour, but this page always revalidates, so a new
+     ?v= lands immediately. tools.js shares its version with index.html; bump
+     both together. posts.js?v= is rewritten by scripts/update-posts.ps1
+     whenever the post list changes - don't edit it by hand. -->
+<script src="assets/js/tools.js?v=2026-11-26"></script>
+<script src="assets/js/posts.js?v=6e253e81"></script>
+<script src="assets/js/about.js?v=2026-12-01"></script>
 </body>
 </html>
